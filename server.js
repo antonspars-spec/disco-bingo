@@ -45,7 +45,7 @@ function checkBingo(marks) {
   return WIN_LINES.some(line => line.every(i => Boolean(marks[i])));
 }
 
-function poolSizeFor(count) {
+function defaultPoolSizeFor(count) {
   const n = Math.max(20, Math.min(100, Number(count) || 20));
   if (n <= 50) return 70;
   if (n <= 80) return 80;
@@ -59,8 +59,11 @@ function makeRoom(pin) {
     locked: false,
     gameOver: false,
     participants: 20,
+    poolSize: 70,
     duration: 60,
+    spotifyUrl: "",
     songs: DEFAULT_SONGS.map(([title, artist], i) => ({ id: i + 1, title, artist, played: false })),
+    poolSongIds: [],
     currentSongId: null,
     sheets: {},
     players: {},
@@ -96,7 +99,9 @@ function publicRoomState(room) {
     bingoGoal: BINGO_GOAL,
     participants: room.participants,
     duration: room.duration,
-    poolSize: Math.min(poolSizeFor(room.participants), room.songs.length),
+    poolSize: Math.min(room.poolSize || defaultPoolSizeFor(room.participants), room.songs.length),
+    poolSongIds: room.poolSongIds || [],
+    spotifyUrl: room.spotifyUrl || "",
     songs: room.songs,
     currentSongId: room.currentSongId,
     players: playersList,
@@ -235,12 +240,14 @@ wss.on("connection", (ws) => {
     if (boundClient.role === "host") {
       if (msg.type === "HOST_SET_ROUND") {
         const n = Math.max(20, Math.min(100, Number(msg.participants) || 20));
-        const poolSize = Math.min(poolSizeFor(n), boundRoom.songs.length);
-        if (poolSize < 25) {
+        const requestedPool = Number(msg.poolSize) || defaultPoolSizeFor(n);
+        const poolSize = Math.max(25, Math.min(requestedPool, boundRoom.songs.length));
+        if (boundRoom.songs.length < 25) {
           send(ws, { type: "ERROR", message: "Mindestens 25 Songs benötigt." });
           return;
         }
         boundRoom.participants = n;
+        boundRoom.poolSize = poolSize;
         boundRoom.duration = Math.max(15, Math.min(240, Number(msg.duration) || 60));
         boundRoom.sheets = {};
         boundRoom.players = {};
@@ -249,7 +256,13 @@ wss.on("connection", (ws) => {
         boundRoom.currentSongId = null;
         boundRoom.songs.forEach(s => (s.played = false));
 
-        const pool = boundRoom.songs.slice(0, poolSize);
+        const shuffledAll = [...boundRoom.songs];
+        for (let i = shuffledAll.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledAll[i], shuffledAll[j]] = [shuffledAll[j], shuffledAll[i]];
+        }
+        const pool = shuffledAll.slice(0, poolSize);
+        boundRoom.poolSongIds = pool.map(x => x.id);
         for (let s = 1; s <= n; s++) {
           const copy = [...pool];
           for (let i = copy.length - 1; i > 0; i--) {
@@ -268,10 +281,16 @@ wss.on("connection", (ws) => {
         boundRoom.gameOver = false;
         boundRoom.bingoOrder = [];
         boundRoom.currentSongId = null;
+        boundRoom.poolSongIds = [];
         boundRoom.sheets = {};
         boundRoom.players = {};
         boundRoom.songs.forEach(s => (s.played = false));
         boundRoom.lastEvent = { kind: "RESET", text: "Runde zurückgesetzt", ts: Date.now() };
+        broadcastRoom(boundRoom);
+      }
+
+      if (msg.type === "HOST_SET_SPOTIFY") {
+        boundRoom.spotifyUrl = String(msg.url || "").trim();
         broadcastRoom(boundRoom);
       }
 
@@ -290,7 +309,9 @@ wss.on("connection", (ws) => {
           return;
         }
         boundRoom.songs = msg.replaceAll ? clean : [...boundRoom.songs, ...clean].slice(0, 100).map((s, i) => ({ ...s, id: i + 1 }));
+        boundRoom.poolSize = Math.min(boundRoom.poolSize || 70, boundRoom.songs.length);
         boundRoom.locked = false;
+        boundRoom.poolSongIds = [];
         boundRoom.sheets = {};
         boundRoom.currentSongId = null;
         broadcastRoom(boundRoom);
@@ -302,6 +323,21 @@ wss.on("connection", (ws) => {
         song.played = !song.played;
         if (song.played) boundRoom.currentSongId = song.id;
         else if (boundRoom.currentSongId === song.id) boundRoom.currentSongId = null;
+        broadcastRoom(boundRoom);
+      }
+
+      if (msg.type === "HOST_PICK_RANDOM") {
+        const activePool = (boundRoom.poolSongIds && boundRoom.poolSongIds.length)
+          ? boundRoom.songs.filter(s => boundRoom.poolSongIds.includes(s.id))
+          : boundRoom.songs;
+        const unplayed = activePool.filter(s => !s.played);
+        if (!unplayed.length) {
+          send(ws, { type: "ERROR", message: "Alle Songs im Pool wurden bereits gespielt!" });
+          return;
+        }
+        const picked = unplayed[Math.floor(Math.random() * unplayed.length)];
+        picked.played = true;
+        boundRoom.currentSongId = picked.id;
         broadcastRoom(boundRoom);
       }
     }
