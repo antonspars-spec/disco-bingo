@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -38,7 +37,6 @@
     min-height: 100vh;
   }
 
-  /* Intro Splash with Spinning Disco Ball + PLAY */
   #splashScreen {
     position: fixed;
     inset: 0;
@@ -235,7 +233,6 @@
 </head>
 <body>
 
-<!-- Startseite mit drehender Discokugel & PLAY -->
 <div id="splashScreen">
   <div class="disco-ball-wrap">
     <div class="disco-ball-string"></div>
@@ -260,7 +257,6 @@
         </div>
       </header>
 
-      <!-- LOBBY -->
       <section id="lobbyView" class="section-box">
         <div class="section-head">
           <h2>Raum wählen</h2>
@@ -268,12 +264,11 @@
         </div>
         <p style="margin-top:0;">Wähle, ob du als Host einen eigenen Raum startest oder als Spieler mit PIN beitrittst.</p>
         <div class="btn-row">
-          <button type="button" class="primary" onclick="startHost()">Host-Raum erstellen</button>
+          <button type="button" class="primary" onclick="startHost(true)">Host-Raum erstellen</button>
           <button type="button" onclick="chooseRole('player')">Mit PIN beitreten</button>
         </div>
       </section>
 
-      <!-- HOST -->
       <section id="hostView" class="hidden">
         <div class="host-layout">
           <div>
@@ -305,11 +300,11 @@
                 <button type="button" onclick="hostRollPool()">Pool würfeln</button>
                 <button type="button" class="primary" onclick="hostSetRound()">SET — Start</button>
                 <button type="button" onclick="hostResetRound()">Reset</button>
+                <button type="button" onclick="startHost(true)">Neuer Raum</button>
               </div>
               <div id="hostBanner" class="banner"></div>
             </div>
 
-            <!-- Single Unified Block: Spotify Embed + TXT Import -->
             <div class="section-box">
               <div class="section-head">
                 <h2>Spotify &amp; TXT-Liste</h2>
@@ -365,7 +360,6 @@
         </div>
       </section>
 
-      <!-- PLAYER -->
       <section id="playerView" class="hidden">
         <div class="section-box">
           <div class="section-head">
@@ -396,13 +390,80 @@
 
 <script>
 const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
-const ws = new WebSocket(`${wsProtocol}//${location.host}`);
+let ws = null;
+let reconnectTimer = null;
+let pendingHostCreate = false;
+let rejoinAttempted = false;
+
 let role = "lobby";
 let hostPin = sessionStorage.getItem("db_host_pin") || null;
 let hostToken = sessionStorage.getItem("db_host_token") || null;
 let lastEventTs = 0;
 let latestRoom = null;
 let activeAudioSongId = null;
+
+function clearHostSession() {
+  hostPin = null;
+  hostToken = null;
+  rejoinAttempted = false;
+  sessionStorage.removeItem("db_host_pin");
+  sessionStorage.removeItem("db_host_token");
+}
+
+function sendWs(payload) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload));
+    return true;
+  }
+  return false;
+}
+
+function connectWs() {
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  ws = new WebSocket(`${wsProtocol}//${location.host}`);
+
+  ws.addEventListener("open", () => {
+    if (pendingHostCreate) {
+      pendingHostCreate = false;
+      sendWs({ type: "HOST_CREATE" });
+    } else if (role === "host" && hostPin && hostToken && !rejoinAttempted) {
+      rejoinAttempted = true;
+      sendWs({ type: "HOST_REJOIN", pin: hostPin, hostToken });
+    }
+  });
+
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === "ERROR") {
+      if (msg.code === "INVALID_HOST_SESSION" && role === "host") {
+        clearHostSession();
+        pendingHostCreate = false;
+        sendWs({ type: "HOST_CREATE" });
+        return;
+      }
+      alert(msg.message);
+      return;
+    }
+    if (msg.type === "HOST_CREATED") {
+      hostPin = msg.pin;
+      hostToken = msg.hostToken;
+      rejoinAttempted = true;
+      sessionStorage.setItem("db_host_pin", hostPin);
+      sessionStorage.setItem("db_host_token", hostToken);
+    }
+    if (msg.type === "ROOM_STATE") {
+      latestRoom = msg.room;
+      renderRoom(msg.room, msg.me || null);
+    }
+  });
+
+  ws.addEventListener("close", () => {
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connectWs, 1200);
+  });
+}
+
+connectWs();
 
 function enterFromSplash() {
   document.getElementById("splashScreen").classList.add("hidden");
@@ -414,60 +475,55 @@ function enterFromSplash() {
   } else if (hostPin && hostToken) {
     role = "host";
     showView("host");
-    ws.send(JSON.stringify({ type: "HOST_REJOIN", pin: hostPin, hostToken }));
+    rejoinAttempted = true;
+    if (!sendWs({ type: "HOST_REJOIN", pin: hostPin, hostToken })) {
+      connectWs();
+    }
   }
 }
-
-ws.addEventListener("message", (ev) => {
-  const msg = JSON.parse(ev.data);
-  if (msg.type === "ERROR") { alert(msg.message); return; }
-  if (msg.type === "HOST_CREATED") {
-    hostPin = msg.pin;
-    hostToken = msg.hostToken;
-    sessionStorage.setItem("db_host_pin", hostPin);
-    sessionStorage.setItem("db_host_token", hostToken);
-  }
-  if (msg.type === "ROOM_STATE") {
-    latestRoom = msg.room;
-    renderRoom(msg.room, msg.me || null);
-  }
-});
 
 function showView(v) {
   document.getElementById("lobbyView").classList.toggle("hidden", v !== "lobby");
   document.getElementById("hostView").classList.toggle("hidden", v !== "host");
   document.getElementById("playerView").classList.toggle("hidden", v !== "player");
-  // Hide host option once a player joins or is in player view
   const hideHost = (v === "player");
   document.getElementById("navHostBtn").classList.toggle("hidden", hideHost);
 }
 
 function chooseRole(v) { role = v; showView(v); }
 
-function startHost() {
+function startHost(forceNew = false) {
   role = "host";
   showView("host");
+  if (forceNew) {
+    clearHostSession();
+    pendingHostCreate = true;
+    if (!sendWs({ type: "HOST_CREATE" })) connectWs();
+    return;
+  }
   if (hostPin && hostToken) {
-    ws.send(JSON.stringify({ type: "HOST_REJOIN", pin: hostPin, hostToken }));
+    rejoinAttempted = true;
+    if (!sendWs({ type: "HOST_REJOIN", pin: hostPin, hostToken })) connectWs();
   } else {
-    ws.send(JSON.stringify({ type: "HOST_CREATE" }));
+    pendingHostCreate = true;
+    if (!sendWs({ type: "HOST_CREATE" })) connectWs();
   }
 }
 
-function hostRollPool() { ws.send(JSON.stringify({ type: "HOST_ROLL_POOL", poolSize: Number(document.getElementById("poolSizeInput").value) || 70 })); }
+function hostRollPool() { sendWs({ type: "HOST_ROLL_POOL", poolSize: Number(document.getElementById("poolSizeInput").value) || 70 }); }
 function hostSetRound() {
-  ws.send(JSON.stringify({
+  sendWs({
     type: "HOST_SET_ROUND",
     participants: Number(document.getElementById("participantsInput").value) || 20,
     poolSize: Number(document.getElementById("poolSizeInput").value) || 70,
     duration: Number(document.getElementById("durationInput").value) || 60
-  }));
+  });
 }
-function hostResetRound() { ws.send(JSON.stringify({ type: "HOST_RESET_ROUND" })); }
+function hostResetRound() { sendWs({ type: "HOST_RESET_ROUND" }); }
 
 function hostSaveSpotify() {
   const url = document.getElementById("spotifyUrlInput").value.trim();
-  ws.send(JSON.stringify({ type: "HOST_SET_SPOTIFY", url }));
+  sendWs({ type: "HOST_SET_SPOTIFY", url });
 }
 
 async function importSpotifyToTxt() {
@@ -480,8 +536,8 @@ async function importSpotifyToTxt() {
     const data = await res.json();
     if (!data.ok) { statusEl.textContent = `Fehler: ${data.error}`; return; }
     document.getElementById("csvInput").value = data.txt;
-    ws.send(JSON.stringify({ type: "HOST_SET_SPOTIFY", url }));
-    ws.send(JSON.stringify({ type: "HOST_IMPORT_SONGS", replaceAll: true, songs: data.songs }));
+    sendWs({ type: "HOST_SET_SPOTIFY", url });
+    sendWs({ type: "HOST_IMPORT_SONGS", replaceAll: true, songs: data.songs });
     statusEl.textContent = `${data.count} Songs als TXT geladen und eingefügt.`;
   } catch {
     statusEl.textContent = "Netzwerkfehler beim Laden der Playlist.";
@@ -514,11 +570,11 @@ function hostImportCsv() {
     const parts = line.split(sep);
     return { title: (parts[0] || `Track ${i+1}`).trim(), artist: (parts.slice(1).join(sep) || "Artist").trim() };
   });
-  ws.send(JSON.stringify({ type: "HOST_IMPORT_SONGS", replaceAll: true, songs }));
+  sendWs({ type: "HOST_IMPORT_SONGS", replaceAll: true, songs });
 }
 
 async function hostPlayAndToggle(songId) {
-  ws.send(JSON.stringify({ type: "HOST_TOGGLE_SONG", songId }));
+  sendWs({ type: "HOST_TOGGLE_SONG", songId });
   const song = latestRoom?.songs?.find(s => s.id === songId);
   if (!song) return;
 
@@ -550,13 +606,13 @@ async function hostPlayAndToggle(songId) {
 }
 
 function playerJoin() {
-  ws.send(JSON.stringify({
+  sendWs({
     type: "PLAYER_JOIN",
     pin: document.getElementById("joinPinInput").value.trim(),
     name: document.getElementById("joinNameInput").value.trim()
-  }));
+  });
 }
-function playerToggleCell(index) { ws.send(JSON.stringify({ type: "PLAYER_TOGGLE_CELL", index })); }
+function playerToggleCell(index) { sendWs({ type: "PLAYER_TOGGLE_CELL", index }); }
 
 function showOverlay(sub, title, text) {
   document.getElementById("overlaySub").textContent = sub;
