@@ -71,7 +71,7 @@ function makeRoom(pin) {
     poolSize: 70,
     duration: 60,
     spotifyUrl: "",
-    songs: DEFAULT_SONGS.map(([title, artist], i) => ({ id: i + 1, title, artist, played: false })),
+    songs: DEFAULT_SONGS.map(([title, artist], i) => ({ id: i + 1, title, artist, played: false, spotifyUri: null })),
     poolSongIds: [],
     currentSongId: null,
     sheets: {},
@@ -120,7 +120,6 @@ function hostRoomState(room) {
 }
 
 function playerRoomState(room) {
-  // Players do NOT receive bingo counts, bingo winners, or played flags (so they can't cheat or see auto-bingos)
   return {
     pin: room.pin,
     locked: room.locked,
@@ -205,6 +204,29 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: false, error: err.message || "Fehler beim Laden der Playlist." }));
+    }
+    return;
+  }
+
+  if (urlPath === "/api/audio-preview" && req.method === "GET") {
+    try {
+      const title = parsed.searchParams.get("title") || "";
+      const artist = parsed.searchParams.get("artist") || "";
+      const q = encodeURIComponent(`${title} ${artist}`.trim());
+      const r = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&entity=song&limit=1`);
+      const json = await r.json();
+      const item = json?.results?.[0] || null;
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({
+        ok: true,
+        previewUrl: item?.previewUrl || null,
+        trackViewUrl: item?.trackViewUrl || null,
+        trackName: item?.trackName || title,
+        artistName: item?.artistName || artist
+      }));
+    } catch {
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: false, previewUrl: null }));
     }
     return;
   }
@@ -384,7 +406,8 @@ wss.on("connection", (ws) => {
             id: i + 1,
             title: String(item.title || `Track ${i + 1}`).trim(),
             artist: String(item.artist || "Artist").trim(),
-            played: false
+            played: false,
+            spotifyUri: item.spotifyUri || null
           }))
           .slice(0, 100);
         if (clean.length < 25) {
@@ -408,6 +431,13 @@ wss.on("connection", (ws) => {
         else if (boundRoom.currentSongId === song.id) boundRoom.currentSongId = null;
         broadcastRoom(boundRoom);
       }
+
+      if (msg.type === "HOST_SET_SONG_SPOTIFY_URI") {
+        const song = boundRoom.songs.find(s => s.id === Number(msg.songId));
+        if (!song) return;
+        song.spotifyUri = msg.spotifyUri || null;
+        broadcastRoom(boundRoom);
+      }
     }
 
     if (boundClient.role === "player" && boundClient.playerId) {
@@ -425,7 +455,6 @@ wss.on("connection", (ws) => {
           player.bingoOrderNum = count;
           const isFinal = count >= BINGO_GOAL;
           if (isFinal) boundRoom.gameOver = true;
-          // Event is sent ONLY to the host (playerRoomState omits lastEvent)
           boundRoom.lastEvent = {
             kind: isFinal ? "GAME_OVER" : "BINGO",
             playerName: player.name,
