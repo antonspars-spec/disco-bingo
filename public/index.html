@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
 <title>Disco Bingo Live — created by Anton</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,76 +24,101 @@
       var(--bg);
     min-height: 100vh;
   }
-  .shell { max-width: 1180px; margin: 0 auto; padding: 20px 18px 60px; }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 14px 12px 60px; }
   header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 16px 22px; border-radius: 22px; border: 1px solid var(--border);
-    background: rgba(21,17,45,0.9); margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 14px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: rgba(21,17,45,0.9); margin-bottom: 16px;
   }
-  .brand { font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 800; }
+  .brand { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
   .credit {
-    display: inline-block; font-size: 11.5px; font-weight: 700; color: #fde68a;
+    display: inline-block; font-size: 11px; font-weight: 700; color: #fde68a;
     background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.38);
-    padding: 2px 9px; border-radius: 999px; margin-top: 3px;
+    padding: 2px 9px; border-radius: 999px; margin-top: 2px;
   }
   button {
     font-family: 'Space Grotesk', sans-serif; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--ink); padding: 10px 15px;
-    border-radius: 12px; font-weight: 600; cursor: pointer;
+    background: var(--surface-2); color: var(--ink); padding: 9px 13px;
+    border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 14px;
   }
   button.primary { background: linear-gradient(135deg, #f43f5e, #e11d48); border: none; color: #fff; }
   button.mint { background: rgba(52,211,153,0.18); border-color: var(--mint); color: #a7f3d0; }
   button.danger { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.5); color: #fecdd3; }
-  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
   @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
   .card {
     background: rgba(21,17,45,0.9); border: 1px solid var(--border);
-    border-radius: 22px; padding: 20px; margin-bottom: 18px;
+    border-radius: 20px; padding: 16px; margin-bottom: 16px;
   }
   .pin-box {
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
   }
-  .pin-big { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: 0.12em; color: #fde68a; }
-  .qr-wrap { background: #fff; padding: 8px; border-radius: 12px; min-width: 148px; min-height: 148px; display: flex; align-items: center; justify-content: center; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
-  .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-  .stat .k { font-size: 12px; color: var(--muted); }
-  .stat .v { font-size: 22px; font-weight: 800; font-family: 'Syne', sans-serif; }
-  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  .pin-big { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; letter-spacing: 0.1em; color: #fde68a; }
+  .qr-wrap { background: #fff; padding: 6px; border-radius: 12px; min-width: 140px; min-height: 140px; display: flex; align-items: center; justify-content: center; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin: 12px 0; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 800; font-family: 'Syne', sans-serif; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
   input, textarea {
-    width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-    background: #0d0a21; color: var(--ink); font-family: 'Space Grotesk', sans-serif; margin-bottom: 12px;
+    width: 100%; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border);
+    background: #0d0a21; color: var(--ink); font-family: 'Space Grotesk', sans-serif; margin-bottom: 10px; font-size: 14px;
   }
-  .song-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; }
-  .song-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid rgba(165,180,252,0.1); }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .row-3 { grid-template-columns: 1fr; } }
+  .join-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+  @media (max-width: 600px) { .join-row { grid-template-columns: 1fr; } }
+  .song-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; }
+  .song-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(165,180,252,0.1); }
   .song-row.played { background: rgba(52,211,153,0.14); }
-  .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
-  .cell {
-    aspect-ratio: 1 / 1; border-radius: 14px; border: 1px solid var(--border);
-    background: var(--surface-2); padding: 6px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; cursor: pointer;
+  .song-row.out-pool { opacity: 0.45; }
+
+  /* Responsive Smartphone 5x5 Bingo Grid */
+  .bingo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 12px;
+    width: 100%;
   }
-  .cell strong { font-size: 11.5px; line-height: 1.15; }
-  .cell span { font-size: 9.5px; color: var(--muted); margin-top: 3px; }
-  .cell.marked { background: linear-gradient(145deg, rgba(244,63,94,0.38), rgba(129,140,248,0.38)); border-color: #fb7185; }
+  .cell {
+    min-width: 0;
+    min-height: 68px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    padding: 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    user-select: none;
+  }
+  .cell strong { font-size: clamp(9px, 2.5vw, 12px); line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cell span { font-size: clamp(8px, 2.1vw, 10px); color: var(--muted); margin-top: 2px; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cell.marked { background: linear-gradient(145deg, rgba(244,63,94,0.42), rgba(129,140,248,0.42)); border-color: #fb7185; }
   .cell.auto-hit { box-shadow: inset 0 0 0 2px var(--mint); }
+
   .banner {
-    margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-weight: 600;
+    margin-top: 10px; padding: 11px 13px; border-radius: 12px; font-weight: 600; font-size: 13.5px;
     background: rgba(251,191,36,0.15); border: 1px solid var(--gold); color: #fef08a; display: none;
   }
   .banner.show { display: block; }
   .overlay {
     position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
-    background: rgba(11,8,26,0.86); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    background: rgba(11,8,26,0.86); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 16px;
   }
   .overlay.show { opacity: 1; pointer-events: auto; }
-  .popup {
-    text-align: center; padding: 34px 42px; border-radius: 26px;
-    background: var(--surface); border: 2px solid var(--gold);
-  }
-  .popup h2 { font-family: 'Syne', sans-serif; font-size: 52px; margin: 0 0 8px; color: #fde68a; }
+  .popup { text-align: center; padding: 28px 26px; border-radius: 24px; background: var(--surface); border: 2px solid var(--gold); max-width: 92vw; }
+  .popup h2 { font-family: 'Syne', sans-serif; font-size: clamp(32px, 8vw, 52px); margin: 0 0 8px; color: #fde68a; }
   .hidden { display: none !important; }
+  iframe.spotify-embed { border-radius: 14px; border: 0; width: 100%; height: 152px; margin-top: 8px; background: #0d0a21; }
 </style>
 </head>
 <body>
@@ -103,7 +129,7 @@
       <div class="credit">created by Anton</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" onclick="chooseRole('lobby')">Rolle wählen</button>
+      <button type="button" onclick="chooseRole('lobby')">Rolle</button>
       <button type="button" class="primary" onclick="startHost()">Host starten</button>
       <button type="button" class="mint" onclick="chooseRole('player')">Spieler-Join</button>
     </div>
@@ -137,30 +163,51 @@
             <div class="stat"><div class="k">Gespielt</div><div class="v" id="statPlayed">0</div></div>
             <div class="stat"><div class="k">Bingos (Ziel: 5)</div><div class="v" id="statBingos">0 / 5</div></div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          <div class="row-3">
             <div><label>Sheets (20–100)</label><input id="participantsInput" type="number" min="20" max="100" value="20" /></div>
+            <div><label>Pool-Größe (25–100)</label><input id="poolSizeInput" type="number" min="25" max="100" value="70" /></div>
             <div><label>Dauer (Min.)</label><input id="durationInput" type="number" min="15" max="240" value="60" /></div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="primary" onclick="hostSetRound()">SET — Runde starten</button>
-            <button type="button" class="danger" onclick="hostResetRound()">RESET — Neu starten</button>
+            <button type="button" class="mint" onclick="hostPickRandom()">🎲 Zufälliger Song</button>
+            <button type="button" class="danger" onclick="hostResetRound()">RESET</button>
           </div>
           <div id="hostBanner" class="banner"></div>
         </div>
 
         <div class="card">
-          <h2>Songs &amp; CSV-Import</h2>
+          <h2>Songs suchen, abhaken &amp; CSV-Import</h2>
+          <label for="songSearchInput">Song oder Interpret suchen</label>
+          <input id="songSearchInput" type="text" placeholder="z. B. ABBA, Daft Punk, Queen..." oninput="renderHostSongs()" />
+          <div class="song-list" id="hostSongs"></div>
+
+          <label for="csvInput" style="margin-top:14px;">Eigene Songliste einfügen (1 pro Zeile: <code>Titel;Interpret</code>)</label>
           <textarea id="csvInput" rows="3" placeholder="Dancing Queen;ABBA&#10;Stayin' Alive;Bee Gees"></textarea>
           <button type="button" onclick="hostImportCsv()">Liste ersetzen</button>
-          <div class="song-list" id="hostSongs" style="margin-top:12px;"></div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Aktueller Song</h2>
-        <div id="currentSongBox" style="font-size:20px;font-weight:700;margin-bottom:14px;color:#fde68a;">Noch kein Song gespielt</div>
-        <h3>Live-Spieler &amp; Bingos</h3>
-        <div id="hostPlayers"></div>
+      <div>
+        <div class="card">
+          <h2>Spotify-Player einbetten</h2>
+          <label for="spotifyUrlInput">Spotify-Playlist- oder Track-Link</label>
+          <div style="display:flex;gap:8px;align-items:start;">
+            <input id="spotifyUrlInput" type="url" placeholder="https://open.spotify.com/playlist/..." style="margin-bottom:0;" />
+            <button type="button" class="mint" onclick="hostSaveSpotify()">Einbetten</button>
+          </div>
+          <div id="spotifyEmbedWrap"></div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:0;">
+            Hinweis: Der Spotify-Embed spielt direkt hier im Host-Panel. Automatisches Auslesen des laufenden Songs blockiert Spotify ohne OAuth/Premium — nutze einfach den Button <strong>„Gespielt“</strong> oder <strong>„🎲 Zufälliger Song“</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Aktueller Song</h2>
+          <div id="currentSongBox" style="font-size:19px;font-weight:700;margin-bottom:14px;color:#fde68a;">Noch kein Song gespielt</div>
+          <h3>Live-Spieler &amp; Bingos</h3>
+          <div id="hostPlayers"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -168,12 +215,12 @@
   <section id="playerView" class="hidden">
     <div class="card">
       <h2>Spieler-Ansicht (Live-Join)</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+      <div class="join-row">
         <div><label>Game-PIN</label><input id="joinPinInput" type="text" placeholder="z. B. 482910" /></div>
         <div><label>Dein Name</label><input id="joinNameInput" type="text" placeholder="z. B. Lena" /></div>
-        <button type="button" class="primary" onclick="playerJoin()" style="margin-bottom:12px;">Beitreten</button>
+        <button type="button" class="primary" onclick="playerJoin()" style="margin-bottom:10px;">Beitreten</button>
       </div>
-      <div id="playerStatus" style="font-weight:700;margin-bottom:8px;">Nicht verbunden.</div>
+      <div id="playerStatus" style="font-weight:700;font-size:14px;margin-bottom:6px;">Nicht verbunden.</div>
       <div id="playerBanner" class="banner"></div>
       <div class="bingo-grid" id="playerGrid"></div>
     </div>
@@ -184,7 +231,7 @@
   <div class="popup">
     <div id="overlaySub" style="font-size:13px;letter-spacing:0.14em;color:#fde68a;font-weight:700;">BINGO</div>
     <h2 id="overlayTitle">BINGO!</h2>
-    <div id="overlayText" style="font-size:18px;font-weight:700;"></div>
+    <div id="overlayText" style="font-size:16px;font-weight:700;"></div>
   </div>
 </div>
 
@@ -195,6 +242,7 @@ let role = "lobby";
 let hostPin = sessionStorage.getItem("db_host_pin") || null;
 let hostToken = sessionStorage.getItem("db_host_token") || null;
 let lastEventTs = 0;
+let latestRoom = null;
 
 ws.addEventListener("open", () => {
   const params = new URLSearchParams(location.search);
@@ -219,6 +267,7 @@ ws.addEventListener("message", (ev) => {
     sessionStorage.setItem("db_host_token", hostToken);
   }
   if (msg.type === "ROOM_STATE") {
+    latestRoom = msg.room;
     renderRoom(msg.room, msg.me || null);
   }
 });
@@ -245,11 +294,25 @@ function hostSetRound() {
   ws.send(JSON.stringify({
     type: "HOST_SET_ROUND",
     participants: Number(document.getElementById("participantsInput").value) || 20,
+    poolSize: Number(document.getElementById("poolSizeInput").value) || 70,
     duration: Number(document.getElementById("durationInput").value) || 60
   }));
 }
 
 function hostResetRound() { ws.send(JSON.stringify({ type: "HOST_RESET_ROUND" })); }
+function hostPickRandom() { ws.send(JSON.stringify({ type: "HOST_PICK_RANDOM" })); }
+
+function hostSaveSpotify() {
+  const url = document.getElementById("spotifyUrlInput").value.trim();
+  ws.send(JSON.stringify({ type: "HOST_SET_SPOTIFY", url }));
+}
+
+function toSpotifyEmbedUrl(url) {
+  if (!url) return "";
+  const m = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track)\/([a-zA-Z0-9]+)/);
+  if (!m) return "";
+  return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+}
 
 function hostImportCsv() {
   const raw = document.getElementById("csvInput").value.trim();
@@ -285,6 +348,20 @@ function showOverlay(sub, title, text) {
   setTimeout(() => el.classList.remove("show"), 3600);
 }
 
+function renderHostSongs() {
+  if (!latestRoom) return;
+  const q = (document.getElementById("songSearchInput").value || "").toLowerCase().trim();
+  const poolSet = new Set(latestRoom.poolSongIds || []);
+  const hasPool = poolSet.size > 0;
+  const list = latestRoom.songs.filter(s => !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q));
+  document.getElementById("hostSongs").innerHTML = list.map(s => `
+    <div class="song-row ${s.played ? "played" : ""} ${hasPool && !poolSet.has(s.id) ? "out-pool" : ""}">
+      <div style="min-width:0;"><strong>${s.id}. ${esc(s.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(s.artist)}</div></div>
+      <button type="button" onclick="hostToggleSong(${s.id})">${s.played ? "Gespielt ✓" : "Abspielen"}</button>
+    </div>
+  `).join("");
+}
+
 function renderRoom(room, me) {
   if (room.lastEvent && room.lastEvent.ts > lastEventTs && (room.lastEvent.kind === "BINGO" || room.lastEvent.kind === "GAME_OVER")) {
     lastEventTs = room.lastEvent.ts;
@@ -300,13 +377,25 @@ function renderRoom(room, me) {
     document.getElementById("hostPin").textContent = room.pin;
     const joinUrl = `${location.origin}${location.pathname}?pin=${room.pin}`;
     document.getElementById("joinUrlText").textContent = joinUrl;
-    const qrWrap = document.getElementById("qrWrap");
-    qrWrap.innerHTML = `<img width="132" height="132" alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=132x132&margin=2&data=${encodeURIComponent(joinUrl)}" />`;
+    document.getElementById("qrWrap").innerHTML = `<img width="128" height="128" alt="QR" src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&margin=2&data=${encodeURIComponent(joinUrl)}" />`;
 
     document.getElementById("statPlayers").textContent = room.players.length;
     document.getElementById("statPool").textContent = room.poolSize;
     document.getElementById("statPlayed").textContent = room.songs.filter(s => s.played).length;
     document.getElementById("statBingos").textContent = `${room.bingoOrder.length} / ${room.bingoGoal}`;
+
+    if (document.activeElement !== document.getElementById("poolSizeInput")) {
+      document.getElementById("poolSizeInput").value = room.poolSize;
+    }
+    const embedUrl = toSpotifyEmbedUrl(room.spotifyUrl);
+    const embedWrap = document.getElementById("spotifyEmbedWrap");
+    if (embedUrl && embedWrap.dataset.src !== embedUrl) {
+      embedWrap.dataset.src = embedUrl;
+      embedWrap.innerHTML = `<iframe class="spotify-embed" src="${embedUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    } else if (!embedUrl) {
+      embedWrap.dataset.src = "";
+      embedWrap.innerHTML = "";
+    }
 
     const cur = room.songs.find(s => s.id === room.currentSongId);
     document.getElementById("currentSongBox").textContent = cur ? `${cur.title} — ${cur.artist}` : "Noch kein Song gespielt";
@@ -319,12 +408,7 @@ function renderRoom(room, me) {
       hb.classList.remove("show");
     }
 
-    document.getElementById("hostSongs").innerHTML = room.songs.map(s => `
-      <div class="song-row ${s.played ? "played" : ""}">
-        <div><strong>${s.id}. ${esc(s.title)}</strong><div style="font-size:12px;color:var(--muted);">${esc(s.artist)}</div></div>
-        <button type="button" onclick="hostToggleSong(${s.id})">${s.played ? "Gespielt ✓" : "Abspielen"}</button>
-      </div>
-    `).join("");
+    renderHostSongs();
 
     document.getElementById("hostPlayers").innerHTML = room.players.length
       ? room.players.map(p => `<div style="padding:8px 0;border-bottom:1px solid rgba(165,180,252,0.1);"><strong>${esc(p.name)}</strong> · Sheet #${p.sheetNum} · ${p.marksCount}/25 ${p.bingo ? "🏆 BINGO #" + p.bingoOrderNum : ""}</div>`).join("")
