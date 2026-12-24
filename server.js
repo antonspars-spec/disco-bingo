@@ -120,6 +120,7 @@ function hostRoomState(room) {
 }
 
 function playerRoomState(room) {
+  // Players do NOT receive bingo counts, bingo winners, or played flags (so they can't cheat or see auto-bingos)
   return {
     pin: room.pin,
     locked: room.locked,
@@ -455,6 +456,7 @@ wss.on("connection", (ws) => {
           player.bingoOrderNum = count;
           const isFinal = count >= BINGO_GOAL;
           if (isFinal) boundRoom.gameOver = true;
+          // Event is sent ONLY to the host (playerRoomState omits lastEvent)
           boundRoom.lastEvent = {
             kind: isFinal ? "GAME_OVER" : "BINGO",
             playerName: player.name,
